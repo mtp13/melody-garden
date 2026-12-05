@@ -259,3 +259,69 @@ a:focus-visible {
     animation: none;
   }
 }
+
+/* Touch screens held sideways (a phone, or a folding phone opened up): the
+   flowers are sized from both the width and the height of the screen, so the
+   whole garden is on screen without scrolling and as big as it can be. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .bar {
+    max-width: none;
+    padding-block: 0.25rem;
+  }
+
+  main {
+    max-width: none;
+    padding-bottom: 1rem;
+  }
+
+  .status {
+    margin: 0.25rem 0 0.75rem;
+  }
+
+  /* --flower is the biggest square that fits both the width and the height
+     (minus the bar, the status line, gaps and padding). */
+  /* On a near-square screen such as an opened folding phone: Easy is 2 by 2
+     and Hard is 3 by 2... */
+  .garden {
+    --flower: min(
+      16rem,
+      calc((100dvh - 10.5rem) / 2),
+      calc((100vw - 5rem) / 2)
+    );
+    grid-template-columns: repeat(2, var(--flower));
+    justify-content: center;
+    max-width: none;
+  }
+
+  .garden.six {
+    --flower: min(
+      16rem,
+      calc((100dvh - 10.5rem) / 2),
+      calc((100vw - 5rem) / 3)
+    );
+    grid-template-columns: repeat(3, var(--flower));
+    max-width: none;
+  }
+
+  .flower {
+    font-size: calc(var(--flower) * 0.4);
+  }
+
+  .menu {
+    margin-top: 1rem;
+  }
+}
+
+/* ...and on a long screen such as a phone held sideways, every flower goes in
+   one row. */
+@media (orientation: landscape) and (pointer: coarse) and (min-aspect-ratio: 3/2) {
+  .garden {
+    --flower: min(16rem, calc(100dvh - 9.5rem), calc((100vw - 6rem) / 4));
+    grid-template-columns: repeat(4, var(--flower));
+  }
+
+  .garden.six {
+    --flower: min(16rem, calc(100dvh - 9.5rem), calc((100vw - 8.5rem) / 6));
+    grid-template-columns: repeat(6, var(--flower));
+  }
+}

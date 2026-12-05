@@ -75,6 +75,25 @@ describe("phones and tablets", () => {
     assert.match(rule, /overscroll-behavior: none;/);
   });
 
+  it("sizes the garden to the screen on touch screens held sideways", () => {
+    const query = "@media (orientation: landscape) and (pointer: coarse)";
+    assert.ok(css.includes(`${query} {`), "landscape rule missing");
+    assert.ok(
+      css.includes(`${query} and (min-aspect-ratio: 3/2) {`),
+      "wide landscape rule missing",
+    );
+    // Every flower size must be capped by the screen height (dvh) as well as
+    // its width, or the garden runs off a phone held sideways.
+    const sizes = [...css.matchAll(/--flower: min\(([^;]+)\);/g)].map(
+      (m) => m[1],
+    );
+    assert.ok(sizes.length >= 4);
+    for (const size of sizes) {
+      assert.match(size, /dvh/);
+      assert.match(size, /vw/);
+    }
+  });
+
   it("guards against back swipes once a game starts", () => {
     const js = read("game.js");
     assert.match(js, /function guardHistory\(\)/);
