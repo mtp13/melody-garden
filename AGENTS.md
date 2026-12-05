@@ -67,6 +67,11 @@ little hands do by accident. Keep these when you change the game:
 - **Sound:** iOS only lets audio start from a finished tap (`touchend`/`click`),
   not `pointerdown`, so `wakeAudio()` resumes the `AudioContext` on every
   finished tap and key press.
+- **Landscape:** on a touch screen held sideways, `style.css` sizes each flower
+  (`--flower`) as the biggest square that fits both the screen's width and its
+  height, so the garden never needs scrolling. Near-square screens (an opened
+  folding phone) get Easy as 2×2 and Hard as 3×2; long screens
+  (`min-aspect-ratio: 3/2`, a phone sideways) put every flower in one row.
 - **Home screen:** `manifest.webmanifest` (`display: standalone`) and the
   `apple-mobile-web-app-capable` meta let the game be added to the Home Screen,
   where it opens full screen with no browser back swipe at all.
