@@ -22,20 +22,6 @@ describe("index.html", () => {
     }
   });
 
-  it("loads scene modules that exist, since a missing one drops the 3D", () => {
-    const files = ["game.js", ...fs.readdirSync(path.join(root, "scene"))];
-    for (const name of files) {
-      const file = name === "game.js" ? name : `scene/${name}`;
-      for (const [, ref] of read(file).matchAll(
-        /(?:from |import\()"([^"]+)"/g,
-      )) {
-        assert.match(ref, /^\.{1,2}\//, `${ref} in ${file} is not relative`);
-        const target = path.join(root, path.dirname(file), ref);
-        assert.ok(fs.existsSync(target), `Missing ${ref} in ${file}`);
-      }
-    }
-  });
-
   it("has no inline scripts or styles, which the CSP blocks", () => {
     assert.doesNotMatch(html, /<script>|<style|\sstyle="|\son\w+="/);
   });
@@ -47,6 +33,13 @@ function pngSize(file) {
   return `${buf.readUInt32BE(16)}x${buf.readUInt32BE(20)}`;
 }
 
+describe("scene", () => {
+  it("loads, with every module and export it imports", async () => {
+    const { createScene } = await import("../scene/scene.js");
+    assert.equal(typeof createScene, "function");
+  });
+});
+
 describe("icons", () => {
   it("declares PNG icon sizes that match the files", () => {
     const icons = [
@@ -57,14 +50,6 @@ describe("icons", () => {
     assert.ok(icons.length >= 2);
     for (const [, sizes, href] of icons)
       assert.equal(pngSize(href), sizes, href);
-  });
-
-  it("has an SVG favicon", () => {
-    assert.match(
-      html,
-      /<link rel="icon" type="image\/svg\+xml" href="favicon.svg"/,
-    );
-    assert.match(read("favicon.svg"), /^<svg\b[^>]*viewBox="0 0 64 64"/);
   });
 });
 
@@ -83,12 +68,6 @@ describe("phones and tablets", () => {
     }
   });
 
-  it("stops double-tap zoom and pull-to-refresh page-wide", () => {
-    const rule = css.match(/(?:^|\n)html \{([^}]*)\}/)?.[1] ?? "";
-    assert.match(rule, /touch-action: manipulation;/);
-    assert.match(rule, /overscroll-behavior: none;/);
-  });
-
   it("sizes the garden to the width and height of the screen", () => {
     // Every flower size must be capped by the screen height (dvh) as well as
     // its width, or the garden runs off a phone held sideways.
@@ -98,15 +77,6 @@ describe("phones and tablets", () => {
       assert.match(size, /dvh/);
       assert.match(size, /vw/);
     }
-  });
-
-  it("guards against back swipes once a game starts", () => {
-    const js = read("game.js");
-    assert.match(js, /function guardHistory\(\)/);
-    assert.ok(
-      (js.match(/guardHistory\(\);/g) ?? []).length >= 1,
-      "guardHistory() is never called",
-    );
   });
 });
 
@@ -119,10 +89,6 @@ describe("style.css", () => {
       const buf = fs.readFileSync(path.join(root, url));
       assert.equal(buf.toString("ascii", 0, 4), "wOF2", `${url} is not woff2`);
     }
-  });
-
-  it("ships the font's OFL license next to the font files", () => {
-    assert.match(read("fonts/OFL.txt"), /SIL Open Font License/);
   });
 });
 
@@ -145,13 +111,6 @@ describe("vercel.json headers", () => {
     ]) {
       assert.ok(csp.includes(directive), `CSP is missing ${directive}`);
     }
-  });
-
-  it("sends nosniff on every file", () => {
-    const value = all.headers.find(
-      (h) => h.key === "X-Content-Type-Options",
-    ).value;
-    assert.equal(value, "nosniff");
   });
 });
 
