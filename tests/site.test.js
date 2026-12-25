@@ -22,6 +22,20 @@ describe("index.html", () => {
     }
   });
 
+  it("loads scene modules that exist, since a missing one drops the 3D", () => {
+    const files = ["game.js", ...fs.readdirSync(path.join(root, "scene"))];
+    for (const name of files) {
+      const file = name === "game.js" ? name : `scene/${name}`;
+      for (const [, ref] of read(file).matchAll(
+        /(?:from |import\()"([^"]+)"/g,
+      )) {
+        assert.match(ref, /^\.{1,2}\//, `${ref} in ${file} is not relative`);
+        const target = path.join(root, path.dirname(file), ref);
+        assert.ok(fs.existsSync(target), `Missing ${ref} in ${file}`);
+      }
+    }
+  });
+
   it("has no inline scripts or styles, which the CSP blocks", () => {
     assert.doesNotMatch(html, /<script>|<style|\sstyle="|\son\w+="/);
   });
@@ -75,19 +89,11 @@ describe("phones and tablets", () => {
     assert.match(rule, /overscroll-behavior: none;/);
   });
 
-  it("sizes the garden to the screen on touch screens held sideways", () => {
-    const query = "@media (orientation: landscape) and (pointer: coarse)";
-    assert.ok(css.includes(`${query} {`), "landscape rule missing");
-    assert.ok(
-      css.includes(`${query} and (min-aspect-ratio: 3/2) {`),
-      "wide landscape rule missing",
-    );
+  it("sizes the garden to the width and height of the screen", () => {
     // Every flower size must be capped by the screen height (dvh) as well as
     // its width, or the garden runs off a phone held sideways.
-    const sizes = [...css.matchAll(/--flower: min\(([^;]+)\);/g)].map(
-      (m) => m[1],
-    );
-    assert.ok(sizes.length >= 4);
+    const sizes = [...css.matchAll(/--flower: ([^;]+);/g)].map((m) => m[1]);
+    assert.ok(sizes.length > 0);
     for (const size of sizes) {
       assert.match(size, /dvh/);
       assert.match(size, /vw/);

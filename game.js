@@ -2,13 +2,14 @@
 
 // Melody Garden: the flowers sing a tune, and you tap them back in the same
 // order. Every round the tune gets one note longer.
-(() => {
+function initGame(createScene) {
   const garden = document.getElementById("garden");
   const statusEl = document.getElementById("status");
   const roundEl = document.getElementById("round");
   const bestEl = document.getElementById("best");
   const menu = document.getElementById("menu");
   const muteBtn = document.getElementById("mute-btn");
+  const canvas = document.getElementById("scene");
 
   const store = {
     get(key, fallback) {
@@ -49,6 +50,7 @@
     "Wow!",
     "Perfect!",
   ];
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   // ---------- sound ----------
@@ -94,6 +96,7 @@
   let phase = "free"; // free | listen | play | over
   let buttons = [];
   let game = 0; // bumped on every new game so old timers stop
+  let scene = null; // stays null when WebGL is missing: style.css draws instead
 
   const bestKey = () => `melody-garden-best-${mode}`;
   const best = () => Number(store.get(bestKey(), "0")) || 0;
@@ -131,6 +134,7 @@
   async function light(i, ms) {
     const b = buttons[i];
     b.classList.add("lit");
+    scene?.sing(i, motion.matches);
     tone(MODES[mode].notes[i], ms);
     await wait(ms);
     b.classList.remove("lit");
@@ -162,6 +166,7 @@
   function nextRound() {
     sequence.push(Math.floor(Math.random() * MODES[mode].flowers));
     roundEl.textContent = sequence.length;
+    scene?.setRound(sequence.length);
     playSequence();
   }
 
@@ -205,6 +210,7 @@
       const id = game;
       await wait(milestone ? 900 : 500);
       if (milestone) {
+        scene?.celebrate(motion.matches);
         for (const [k, f] of [523.25, 659.25, 783.99, 1046.5].entries()) {
           setTimeout(() => tone(f, 200, "sine", 0.15), k * 110);
         }
@@ -228,6 +234,7 @@
     for (let k = 0; k < 3; k++) {
       if (id !== game) return;
       buttons[correct].classList.add("lit");
+      scene?.sing(correct, motion.matches);
       await wait(250);
       buttons[correct].classList.remove("lit");
       await wait(150);
@@ -257,6 +264,50 @@
 
   updateMute();
   buildGarden();
+
+  // ---------- 3D garden ----------
+  function resizeScene() {
+    scene.resize(
+      canvas.clientWidth,
+      canvas.clientHeight,
+      Math.min(window.devicePixelRatio || 1, 2),
+    );
+  }
+
+  let lastTime = performance.now();
+  function frame(now) {
+    const elapsed = (now - lastTime) / 1000;
+    lastTime = now;
+    scene.render(
+      {
+        flowers: buttons.map((b) => ({
+          rect: b.getBoundingClientRect(),
+          lit: b.classList.contains("lit"),
+          wrong: b.classList.contains("wrong"),
+        })),
+        listening: phase === "listen",
+      },
+      elapsed,
+      Math.min(0.05, elapsed),
+      motion.matches,
+    );
+    requestAnimationFrame(frame);
+  }
+
+  if (createScene) {
+    try {
+      scene = createScene(canvas);
+      resizeScene();
+      window.addEventListener("resize", resizeScene);
+      requestAnimationFrame(frame);
+    } catch (err) {
+      scene = null;
+      console.error("The 3D garden could not start:", err);
+    }
+  }
+  document.body.dataset.garden = scene ? "3d" : "flat";
+  for (const b of document.querySelectorAll(".mode")) b.disabled = false;
+  setStatus("Tap the flowers to hear them sing!");
 
   // ---------- touch-screen kid-proofing ----------
   // Little hands tap fast and start swipes at the very edge of the screen. On
@@ -317,4 +368,11 @@
   for (const type of ["touchend", "click", "keydown"]) {
     document.addEventListener(type, wakeAudio, true);
   }
-})();
+}
+
+import("./scene/scene.js")
+  .catch((err) => {
+    console.error("The 3D garden could not load:", err);
+    return {};
+  })
+  .then(({ createScene }) => initGame(createScene));

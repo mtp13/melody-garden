@@ -1,7 +1,8 @@
 # Melody Garden
 
 Watch which flowers sing, then tap them back in the same order. Each round adds
-a note. Made for ages 5 to 9.
+a note, and the garden grows richer. Made for ages 5 to 9. The graphics are
+real-time 3D, drawn with a self-hosted copy of [three.js](https://threejs.org/).
 
 **[Play it → mike.pullen.dev/melody-garden/](https://mike.pullen.dev/melody-garden/)**
 
@@ -29,8 +30,9 @@ Then open <http://localhost:4321/>.
 
 ## Tech
 
-Plain HTML, CSS and JavaScript with no framework, no runtime dependencies and no
-build step. Deployed to [Vercel](https://vercel.com) with a strict
-Content-Security-Policy in `vercel.json`, and served on
-[mike.pullen.dev](https://mike.pullen.dev) through that site's proxy rewrites.
-Roboto Mono is self-hosted in `fonts/` (SIL OFL 1.1, see `fonts/OFL.txt`).
+Plain HTML, CSS and JavaScript with no framework and no build step. Runtime
+libraries are fine when they are self-hosted in `vendor/`. Deployed to
+[Vercel](https://vercel.com) with a strict Content-Security-Policy in
+`vercel.json`, and served on [mike.pullen.dev](https://mike.pullen.dev) through
+that site's proxy rewrites. Roboto Mono is self-hosted in `fonts/` (SIL OFL 1.1,
+see `fonts/OFL.txt`).

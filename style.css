@@ -14,6 +14,11 @@
   src: url("fonts/roboto-mono-latin-700-normal.woff2") format("woff2");
 }
 
+:root {
+  --paper: rgb(255 255 255 / 86%);
+  --lift: 0 2px 12px rgb(20 60 20 / 22%);
+}
+
 /* Stop double-tap zoom, pull-to-refresh and the grey tap flash on phones. */
 html {
   touch-action: manipulation;
@@ -32,14 +37,24 @@ body {
   margin: 0;
 }
 
-html,
-body {
-  min-height: 100%;
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+[data-garden="flat"] .scene {
+  display: none;
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   font-family: "Roboto Mono", monospace;
-  background: linear-gradient(#d9f99d, #86efac);
+  background: linear-gradient(#b9e2f8, #eef6c4 45%, #7fb544);
   background-attachment: fixed;
   color: #14532d;
   user-select: none;
@@ -52,41 +67,56 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  max-width: 40rem;
+  width: 100%;
+  max-width: 64rem;
   margin: 0 auto;
-  padding: 0.5rem;
+  padding: max(0.5rem, env(safe-area-inset-top)) 0.75rem 0;
 }
 
 .bar a,
 .bar button {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   font: inherit;
   font-size: 1.1rem;
   color: inherit;
   text-decoration: none;
-  background: rgb(255 255 255 / 60%);
+  background: var(--paper);
   border: none;
   border-radius: 50%;
+  box-shadow: var(--lift);
   cursor: pointer;
 }
 
+.score,
+.status,
+.menu {
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+
 .score {
+  padding: 0.35rem 1rem;
   font-weight: 700;
+  border-radius: 2rem;
 }
 
 main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 0 1rem 2rem;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0 1rem max(1rem, env(safe-area-inset-bottom));
   text-align: center;
 }
 
 .status {
-  min-height: 2.6em;
-  margin: 0.5rem 0 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0.4rem 1.2rem;
+  border-radius: 2rem;
   font-size: clamp(1.1rem, 4.5vw, 1.5rem);
   font-weight: 700;
 }
@@ -99,29 +129,90 @@ main {
   color: #b91c1c;
 }
 
+/* --flower is the biggest square that fits both the width and the height of
+   the screen (minus the bar, the status line, the menu and the gaps), so the
+   whole garden is on screen and as big as it can be. */
 .garden {
+  --cols: 2;
+  --shift: 0;
+  --rows: 2;
+  --gap: clamp(0.5rem, 2vw, 1.5rem);
+  --menu: 0rem;
+  --flower: clamp(
+    5.5rem,
+    min(
+      (100vw - 2rem - (var(--cols) - 1) * var(--gap)) /
+        (var(--cols) + var(--shift)),
+      (100dvh - 9.5rem - var(--menu)) / var(--rows) - var(--gap)
+    ),
+    16rem
+  );
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: clamp(0.75rem, 3vw, 1.25rem);
-  max-width: 26rem;
-  margin: 0 auto;
+  grid-template-columns: repeat(var(--cols), var(--flower));
+  gap: var(--gap);
+  margin: auto;
+  padding: 0.75rem 0;
+}
+
+.garden:has(+ .menu:not([hidden])) {
+  --menu: 14rem;
 }
 
 .garden.six {
-  grid-template-columns: repeat(3, 1fr);
-  max-width: 36rem;
+  --rows: 3;
 }
 
-@media (max-width: 30rem) {
+@media (min-width: 36rem) {
   .garden.six {
-    grid-template-columns: repeat(2, 1fr);
+    --cols: 3;
+    --shift: 0.3;
+    --rows: 2;
+  }
+
+  .garden.six .flower:nth-child(-n + 3) {
+    translate: -14% 0;
+  }
+
+  .garden.six .flower:nth-child(n + 4) {
+    translate: 14% 0;
+  }
+}
+
+@media (min-aspect-ratio: 5/4) {
+  .garden {
+    --cols: 4;
+    --rows: 1.2;
+  }
+
+  .garden .flower:nth-child(odd) {
+    translate: 0 7%;
+  }
+
+  .garden .flower:nth-child(even) {
+    translate: 0 -7%;
+  }
+}
+
+@media (min-aspect-ratio: 17/10) {
+  .garden.six {
+    --cols: 6;
+    --shift: 0;
+    --rows: 1.2;
+  }
+
+  .garden.six .flower:nth-child(odd) {
+    translate: 0 7%;
+  }
+
+  .garden.six .flower:nth-child(even) {
+    translate: 0 -7%;
   }
 }
 
 .flower {
   position: relative;
   aspect-ratio: 1;
-  font-size: clamp(2.6rem, 13vw, 4.5rem);
+  font-size: calc(var(--flower) * 0.4);
   background: var(--petal);
   border: 6px solid rgb(255 255 255 / 60%);
   border-radius: 45% 55% 50% 50% / 50% 45% 55% 50%;
@@ -147,6 +238,18 @@ main {
   animation: shake 0.4s;
 }
 
+[data-garden="loading"] .flower,
+[data-garden="3d"] .flower {
+  font-size: 0;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+  animation: none;
+}
+
 .flower:disabled {
   cursor: default;
 }
@@ -154,8 +257,9 @@ main {
 .flower:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #14532d;
+  outline: 4px solid #14532d;
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
 }
 
 .f0 {
@@ -192,8 +296,14 @@ a:focus-visible {
   }
 }
 
+[data-garden="3d"] .flower:focus-visible {
+  box-shadow: 0 0 0 3px #fff;
+}
+
 .menu {
-  margin-top: 1.5rem;
+  max-width: 40rem;
+  padding: 0.8rem 1.25rem 1rem;
+  border-radius: 1.5rem;
 }
 
 .menu[hidden] {
@@ -207,25 +317,24 @@ a:focus-visible {
 .modes {
   display: flex;
   justify-content: center;
-  gap: 1rem;
-  margin-top: 0.75rem;
-  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
 }
 
 .mode {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 10rem;
-  padding: 0.8rem 1.4rem;
+  flex: 1;
+  padding: 0.6rem 1rem;
   font: inherit;
   font-size: 1.3rem;
   font-weight: 700;
   color: #fff;
-  background: #16a34a;
+  background: #15803d;
   border: none;
   border-radius: 1rem;
-  box-shadow: 0 5px 0 #166534;
+  box-shadow: 0 5px 0 #14532d;
   cursor: pointer;
 }
 
@@ -235,8 +344,8 @@ a:focus-visible {
 }
 
 .mode[data-mode="hard"] {
-  background: #ea580c;
-  box-shadow: 0 5px 0 #9a3412;
+  background: #c2410c;
+  box-shadow: 0 5px 0 #7c2d12;
 }
 
 .mode:active {
@@ -244,10 +353,13 @@ a:focus-visible {
   box-shadow: none;
 }
 
+.mode:disabled {
+  opacity: 0.6;
+}
+
 .how {
-  max-width: 28rem;
-  margin: 1rem auto 0;
-  font-size: 0.9rem;
+  margin: 0.75rem auto 0;
+  font-size: 0.85rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -260,68 +372,56 @@ a:focus-visible {
   }
 }
 
-/* Touch screens held sideways (a phone, or a folding phone opened up): the
-   flowers are sized from both the width and the height of the screen, so the
-   whole garden is on screen without scrolling and as big as it can be. */
-@media (orientation: landscape) and (pointer: coarse) {
-  .bar {
-    max-width: none;
-    padding-block: 0.25rem;
+/* Short screens, such as a small phone showing the browser's bars, have no room
+   for the how-to under the buttons. */
+@media (max-height: 40rem) {
+  .garden:has(+ .menu:not([hidden])) {
+    --menu: 9rem;
   }
 
-  main {
-    max-width: none;
-    padding-bottom: 1rem;
-  }
-
-  .status {
-    margin: 0.25rem 0 0.75rem;
-  }
-
-  /* --flower is the biggest square that fits both the width and the height
-     (minus the bar, the status line, gaps and padding). */
-  /* On a near-square screen such as an opened folding phone: Easy is 2 by 2
-     and Hard is 3 by 2... */
-  .garden {
-    --flower: min(
-      16rem,
-      calc((100dvh - 10.5rem) / 2),
-      calc((100vw - 5rem) / 2)
-    );
-    grid-template-columns: repeat(2, var(--flower));
-    justify-content: center;
-    max-width: none;
-  }
-
-  .garden.six {
-    --flower: min(
-      16rem,
-      calc((100dvh - 10.5rem) / 2),
-      calc((100vw - 5rem) / 3)
-    );
-    grid-template-columns: repeat(3, var(--flower));
-    max-width: none;
-  }
-
-  .flower {
-    font-size: calc(var(--flower) * 0.4);
-  }
-
-  .menu {
-    margin-top: 1rem;
+  .how {
+    display: none;
   }
 }
 
-/* ...and on a long screen such as a phone held sideways, every flower goes in
-   one row. */
-@media (orientation: landscape) and (pointer: coarse) and (min-aspect-ratio: 3/2) {
+/* A phone held sideways has room for only one slim row of menu. */
+@media (max-height: 30rem) {
   .garden {
-    --flower: min(16rem, calc(100dvh - 9.5rem), calc((100vw - 6rem) / 4));
-    grid-template-columns: repeat(4, var(--flower));
+    --flower: clamp(
+      5rem,
+      min(
+        (100vw - 2rem - (var(--cols) - 1) * var(--gap)) /
+          (var(--cols) + var(--shift)),
+        (100dvh - 7.5rem - var(--menu)) / var(--rows)
+      ),
+      16rem
+    );
   }
 
-  .garden.six {
-    --flower: min(16rem, calc(100dvh - 9.5rem), calc((100vw - 8.5rem) / 6));
-    grid-template-columns: repeat(6, var(--flower));
+  .garden:has(+ .menu:not([hidden])) {
+    --menu: 5rem;
+  }
+
+  .status {
+    margin-top: 0.1rem;
+    padding-block: 0.15rem;
+    font-size: 1rem;
+  }
+
+  .menu {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.4rem;
+  }
+
+  .modes {
+    margin: 0;
+  }
+
+  .mode {
+    padding-block: 0.2rem;
+    font-size: 1.1rem;
+    white-space: nowrap;
   }
 }
