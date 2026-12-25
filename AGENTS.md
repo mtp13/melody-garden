@@ -39,19 +39,19 @@ opens monthly grouped PRs for the npm dev dependencies and GitHub Actions.
 
 ## Layout
 
-| File                                                 | Purpose                                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `index.html`                                         | Markup                                                                         |
-| `style.css`                                          | Styles, including the `@font-face` rules                                       |
-| `game.js`                                            | All game logic                                                                 |
-| `scene/`                                             | three.js garden: `scene.js` (entry) and one module per part, described below   |
-| `vendor/`                                            | Self-hosted three.js (one minified ES module) and its MIT license              |
-| `fonts/`                                             | Self-hosted Roboto Mono (woff2) and its `OFL.txt` license                      |
-| `favicon.svg`, `favicon.png`, `apple-touch-icon.png` | The game's own icon: SVG, a 48×48 PNG fallback, and an opaque 180×180 iOS icon |
-| `vercel.json`, `.vercelignore`                       | CSP and cache headers, deploy rule, and deploy exclusion list                  |
-| `tests/vercel.test.js`                               | Guards the branch-deployment rule (only `master` deploys)                      |
-| `manifest.webmanifest`                               | Home-screen manifest: opens full screen (`display: standalone`)                |
-| `tests/site.test.js`                                 | Checks assets, relative paths, the CSP, no inline code, and the phone guards   |
+| File                                                 | Purpose                                                                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `index.html`                                         | Markup                                                                                        |
+| `style.css`                                          | Styles, including the `@font-face` rules                                                      |
+| `game.js`                                            | All game logic                                                                                |
+| `scene/`                                             | three.js garden: `scene.js` (entry) and one module per part, described below                  |
+| `vendor/`                                            | Self-hosted three.js (one minified ES module) and its MIT license                             |
+| `fonts/`                                             | Self-hosted Roboto Mono (woff2) and its `OFL.txt` license                                     |
+| `favicon.svg`, `favicon.png`, `apple-touch-icon.png` | The game's own icon: SVG, a 48×48 PNG fallback, and an opaque 180×180 iOS icon                |
+| `vercel.json`, `.vercelignore`                       | CSP and cache headers, deploy rule, and deploy exclusion list                                 |
+| `tests/vercel.test.js`                               | Guards the branch-deployment rule (only `master` deploys)                                     |
+| `manifest.webmanifest`                               | Home-screen manifest: opens full screen (`display: standalone`)                               |
+| `tests/site.test.js`                                 | Checks assets, relative paths, the CSP, no inline code, the manifest, and that `scene/` loads |
 
 ## How `scene/` works
 
